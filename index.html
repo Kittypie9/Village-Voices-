@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Village Voices: Community Decision Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #4a7c59;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(45deg, #5a8a68, #7aa082);
+        }
+
+        #gameCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .ui-panel {
+            position: absolute;
+            background: rgba(240, 230, 210, 0.95);
+            border: 3px solid #2c3e50;
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        #scorePanel {
+            top: 10px;
+            left: 10px;
+            width: 200px;
+        }
+
+        .score-item {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .env-icon {
+            background: #27ae60;
+            color: white;
+        }
+
+        .social-icon {
+            background: #3498db;
+            color: white;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 12px;
+            background: #ecf0f1;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #34495e;
+        }
+
+        .score-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .env-fill {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+        }
+
+        .social-fill {
+            background: linear-gradient(90deg, #3498db, #5dade2);
+        }
+
+        #dayNightMeter {
+            display: none;
+        }
+
+        .meter-arc {
+            width: 120px;
+            height: 60px;
+            border: 3px solid #34495e;
+            border-bottom: none;
+            border-radius: 120px 120px 0 0;
+            background: linear-gradient(90deg, #2c3e50 0%, #2c3e50 25%, #f39c12 25%, #f39c12 75%, #2c3e50 75%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-indicator {
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform-origin: center bottom;
+            width: 3px;
+            height: 40px;
+            background: #e74c3c;
+            transition: transform 0.5s ease;
+        }
+
+        .time-symbols {
+            position: absolute;
+            top: -5px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            padding: 0 10px;
+        }
+
+        #controlsBtn {
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            position: absolute;
+        }
+
+        #controlsBtn:hover {
+            background: #d35400;
+        }
+
+        #dialogueBox {
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            max-width: 800px;
+            min-height: 120px;
+            max-height: 60vh;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .dialogue-content {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .dialogue-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .choice-btn {
+            padding: 12px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .choice-btn:hover {
+            background: #2980b9;
+            transform: translateX(5px);
+        }
+
+        #controlsModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #endingModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #startMenuModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .start-menu-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .start-menu-content h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-menu-subtitle {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+
+        .start-menu-story {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+
+        .start-menu-story p {
+            margin: 10px 0;
+        }
+
+        .start-menu-controls {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .start-menu-controls h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1em;
+        }
+
+        .control-key {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .start-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.4em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-btn:hover {
+            background: #229954;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .goal-highlight {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 1.05em;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .ending-modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .ending-modal-content h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .ending-emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .ending-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .ending-feedback {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #34495e;
+        }
+
+        .ending-scores {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .ending-score-item {
+            text-align: center;
+        }
+
+        .ending-score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .ending-score-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .ending-good {
+            border: 4px solid #27ae60;
+        }
+
+        .ending-good .ending-title {
+            color: #27ae60;
+        }
+
+        .ending-neutral {
+            border: 4px solid #f39c12;
+        }
+
+        .ending-neutral .ending-title {
+            color: #f39c12;
+        }
+
+        .ending-bad {
+            border: 4px solid #e74c3c;
+        }
+
+        .ending-bad .ending-title {
+            color: #e74c3c;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .close-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .game-title {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(240, 230, 210, 0.95);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid #2c3e50;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .objective-panel {
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(240, 230, 210, 0.95);
+            border: 2px solid #2c3e50;
+            border-radius: 15px;
+            padding: 10px 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .ending-message {
+            background: #fff9e6;
+            border: 2px solid #4a7c59;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .ending-good {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .ending-bad {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .ending-neutral {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div class="game-title">Village Voices: Community Decisions</div>
+        
+        <div id="objectiveBox" class="ui-panel objective-panel">
+            Objective: Help the villagers resolve their conflicts
+        </div>
+
+        <div id="scorePanel" class="ui-panel">
+            <div class="score-item">
+                <div class="score-icon env-icon">🌱</div>
+                <div>
+                    <div style="font-size: 12px; margin-bottom: 3px;">Environment Score</div>
+                    <div class="score-bar">
+                        <div class="score-fill env-fill" id="envScore" style="width: 75%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="score-item">
+                <div class="score-icon social-icon">👥</div>
+                <div>
+                    <div style="font-size: 12px; margin-bottom: 3px;">Social Score</div>
+                    <div class="score-bar">
+                        <div class="score-fill social-fill" id="socialScore" style="width: 60%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dayNightMeter" class="ui-panel">
+            <div class="meter-arc">
+                <div class="time-symbols">
+                    <span>🌙</span>
+                    <span>☀️</span>
+                </div>
+                <div class="time-indicator" id="timeIndicator"></div>
+            </div>
+        </div>
+
+        <button id="controlsBtn" class="ui-panel">Controls</button>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="dialogueBox" class="ui-panel">
+            <div class="dialogue-content" id="dialogueContent"></div>
+            <div class="dialogue-choices" id="dialogueChoices"></div>
+        </div>
+
+        <div id="controlsModal">
+            <div class="modal-content">
+                <h2>How to Play</h2>
+                <p><strong>Movement:</strong> Use WASD keys (W=up, A=left, S=down, D=right)</p>
+                <p><strong>Interact:</strong> Get close to villagers and press SPACE</p>
+                <p><strong>Decision Making:</strong> Choose dialogue options carefully - they affect your scores!</p>
+                <p><strong>Goal:</strong> Navigate complex village conflicts and find the best solutions</p>
+                <button class="close-btn" onclick="closeControls()">Got it!</button>
+            </div>
+        </div>
+
+        <div id="endingModal">
+            <div class="ending-modal-content" id="endingModalContent">
+                <!-- Ending content will be inserted here -->
+            </div>
+        </div>
+
+        <div id="startMenuModal">
+            <div class="start-menu-content">
+                <h1>🌲 Village Voices 🌲</h1>
+                <div class="start-menu-subtitle">A Game About Community Decisions</div>
+                
+                <div class="start-menu-story">
+                    <p><strong>Welcome to a small village facing a difficult choice.</strong></p>
+                    <p>
+                        <strong>The Farmer and Merchant</strong> want to cut down trees to expand farmland and feed the growing village.
+                    </p>
+                    <p>
+                        <strong>The Elder and Hunter</strong> want to protect the forest and preserve the balance of nature.
+                    </p>
+                    <p>
+                        Both sides have valid concerns. Neither is completely right or wrong. <strong>You are a newcomer</strong> who can help them find common ground—or make things worse.
+                    </p>
+                    <div class="goal-highlight">
+                        <strong>🎯 Your Goal:</strong> Talk to both sides, make thoughtful choices, and help resolve the conflict. Your decisions will affect the village's <strong>Environment Score</strong> 🌱 and <strong>Social Score</strong> 👥.
+                    </div>
+                </div>
+
+                <div class="start-menu-controls">
+                    <h3>How to Play</h3>
+                    <div class="control-row">
+                        <div class="control-item">
+                            <span class="control-key">W A S D</span>
+                            <span>Move Around</span>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <div class="control-item">
+                            <span class="control-key">SPACE</span>
+                            <span>Talk to Villagers</span>
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9em;">
+                        Walk up to villagers and press SPACE to start conversations. Choose your responses carefully—they matter!
+                    </p>
+                </div>
+
+                <button class="start-btn" id="startGameBtn">Start Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let gameState = {
+            player: { x: 400, y: 300, radius: 12, speed: 3 },
+            keys: { w: false, a: false, s: false, d: false },
+            currentTime: 0.3,
+            envScore: 75,
+            socialScore: 60,
+            dialogueActive: false,
+            currentVillager: null,
+            currentPassage: null,
+            storyProgress: {}
+        };
+
+        // ========================================
+        // TWINE STORY DATA - FARMER/MERCHANT PATH
+        // ========================================
+        const twineStory = {
+            // ==========================================
+            // FARMER/MERCHANT STORYLINE
+            // ==========================================
+            "farmer_merchant_start": {
+                speaker: "Farmer Tom & Boris (Merchant)",
+                text: "Farmer Tom: Can you believe them?! They just don't understand! A couple of trees can suffer so we can live, I need crops to feed my family and the whole village! There are new things I can grow, things that could revolutionize the way we eat and do medicine! So many benefits, and they just won't see to reason!<br><br>Boris: I agree. I mean, I understand hunter, we need meat for the winter, but the Elder won't listen to reason. All he goes on about is the tradition stored in the trees roots, and how we would do better with them standing. It wouldn't be such an issue except he's part of the community board, and no one can reach him except Elena, but she agrees with him. (sigh)",
+                choices: [
+                    { text: "Maybe we should just make a plan behind their backs?", next: "scheme", env: -5, social: -5 },
+                    { text: "Elena? Doesn't she have kids?", next: "elena_kids", env: 0, social: 5 },
+                    { text: "That's horrible. I just don't know what to do.", next: "horrible", env: 0, social: -10 }
+                ]
+            },
+            
+            "scheme": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: Yes! That's brilliant!<br><br>Boris: Well, how do you suppose we cut down part of the forest without their knowing or approval?<br><br>Farmer Tom: Do you have any ideas?",
+                choices: [
+                    { text: "We could get him kicked off the committee", next: "kick_off", env: -10, social: -15 },
+                    { text: "We could give him a vacation!", next: "vacation", env: -5, social: -5 },
+                    { text: "Just cut the trees down in his sleep", next: "sleep_cut", env: -20, social: -20 }
+                ]
+            },
+            
+            "kick_off": {
+                speaker: "Farmer Tom & Boris",
+                text: "Boris: Kicked off the committee? That seems extreme...<br><br>Farmer Tom: We can stage a coup! Make him seem crazy!<br><br>Boris: They'll never let you on after last time.",
+                choices: [
+                    { text: "Last Time?", next: "last_time", env: 0, social: 0 },
+                    { text: "Nevermind that, how do we make this work?", next: "make_work", env: 0, social: 0 }
+                ]
+            },
+            
+            "last_time": {
+                speaker: "Boris (Merchant)",
+                text: "Boris: Tom was on the committee years ago and convinced the town to have a vegetable parade celebrating him as king while the Elder was away. When he came back, they were starting the 'king of the crop' song. The Elder kicked him off on the spot!<br><br>Farmer Tom: It's not my fault food deserves to be honored! ...You should take the Elder's place! With my intel and your influence, we could change everybody's minds!",
+                choices: [
+                    { text: "That's perfect!", next: "coup_plan", env: -15, social: -15 }
+                ]
+            },
+            
+            "make_work": {
+                speaker: "Farmer Tom",
+                text: "Farmer Tom: You! You have diplomatic skills and patience! You can take the Elder's place and vote to cut down the trees!",
+                choices: [
+                    { text: "That's perfect!", next: "coup_plan", env: -15, social: -15 }
+                ]
+            },
+            
+            "coup_plan": {
+                speaker: "Boris & Farmer Tom",
+                text: "Farmer Tom: Perfect! Let's plan a coup!<br><br>Boris: No way. I won't take the place of a falsely accused old man.<br><br>Farmer Tom: You will be if we don't do this!<br><br>Boris: ...Alright. Let's do it.",
+                choices: [
+                    { text: "Actually, this seems extreme. Let's find another way", next: "extreme", env: 10, social: 10 },
+                    { text: "Let's do it", next: "do_coup", env: -20, social: -20 }
+                ]
+            },
+            
+            "extreme": {
+                speaker: "Boris (Merchant)",
+                text: "Boris: Yes! Maybe we try mediation? Let's schedule a meeting with the Elder and Hunter!<br><br>Farmer Tom: I need my space NOW!<br><br>Boris: One day won't make a difference. I won't coup someone into believing they're crazy.",
+                choices: [
+                    { text: "Yes! Let's go talk to them!", next: "mediation_end", env: 5, social: 10 }
+                ]
+            },
+            
+            "do_coup": {
+                speaker: "Farmer Tom",
+                text: "Farmer Tom: Yes! Let's go! I hope you know how to stage a coup.",
+                choices: [
+                    { text: "Yeah of course", next: "coup_yes", env: -30, social: -30 },
+                    { text: "Maybe make an official appeal instead?", next: "appeal", env: 5, social: 5 },
+                    { text: "No, maybe you shouldn't do that", next: "coup_no", env: 0, social: 0 }
+                ]
+            },
+            
+            "coup_yes": {
+                speaker: "Farmer Tom",
+                text: "Farmer Tom: Yess! Let's stage a coup! You better believe I'm gonna get my growing space!",
+                ending: true,
+                endType: "bad",
+                endMessage: "😬 You helped stage a coup. The village is now divided and relationships are damaged."
+            },
+            
+            "appeal": {
+                speaker: "Boris (Merchant)",
+                text: "Boris: Yes! I can make an appeal easy! Come find me later when I have a plan.<br><br>Farmer Tom: Grumbling... Fine. I still think a coup is better.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "📋 The merchant will make a legal appeal. Not perfect, but at least you avoided conflict."
+            },
+            
+            "coup_no": {
+                speaker: "Boris & Farmer Tom",
+                text: "Farmer Tom: Maybe I will, maybe I won't.<br><br>Boris: You will not. Let's make an appeal instead.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "😐 You prevented a coup, but nothing was really resolved."
+            },
+            
+            "vacation": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: A vacation? How about a coup?!<br><br>Boris: No, that's horrible.<br><br>Farmer Tom: If we make everyone think the Elder's too old to make decisions...<br><br>Boris: No. How about LEGAL mediation? I can set it up.<br><br>Farmer Tom: Uuug, fine.",
+                choices: [
+                    { text: "Yes! Let's go talk to them!", next: "mediation_end", env: 5, social: 10 }
+                ]
+            },
+            
+            "sleep_cut": {
+                speaker: "Boris (Merchant)",
+                text: "Farmer Tom: He is a deep sleeper...<br><br>Boris: No one sleeps deep enough to cut down an entire forest.<br><br>Farmer Tom: We could put sedative in his tea...<br><br>Boris: No. Stop your fiendish planning. (they both walk away)",
+                ending: true,
+                endType: "bad",
+                endMessage: "🤦 Your terrible suggestion ended the conversation immediately."
+            },
+            
+            "elena_kids": {
+                speaker: "Boris (Merchant)",
+                text: "Farmer Tom: Elena? What's that got to do with anything?<br><br>Boris: Elena has two kids - Sofia and Robert. They love playing by the river, but the trees cover the riverbank so they can't get out that way. They're limited to playing only when their mom can watch them.",
+                choices: [
+                    { text: "What if the trees were removed?", next: "remove_trees", env: 5, social: 5 },
+                    { text: "Maybe we should make them something else to play with?", next: "make_toy", env: 0, social: 5 }
+                ]
+            },
+            
+            "remove_trees": {
+                speaker: "Boris & Farmer Tom",
+                text: "Boris: That's a great idea, except now that we want them removed to grow crops, everyone will be against it.<br><br>Farmer Tom: Too bad the Elder isn't persuasive.",
+                choices: [
+                    { text: "What if we told Elena? She could talk to the Elder!", next: "tell_elena", env: 10, social: 15 },
+                    { text: "We could tell the kids to ask the Elder!", next: "tell_kids", env: -5, social: -10 }
+                ]
+            },
+            
+            "tell_elena": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: That's brilliant! Let's go talk to Elena!<br><br>Boris: I agree, let's find a way to resolve this peacefully.",
+                choices: [
+                    { text: "Perfect! Let's go talk to her!", next: "go_elena", env: 5, social: 10 }
+                ]
+            },
+            
+            "tell_kids": {
+                speaker: "Boris (Merchant)",
+                text: "Farmer Tom: Yes! Let's get the small children to do our dirty work!<br><br>Boris: No, that's terrible. Those kids will spill everything, including the bribes you want to give them Tom.<br><br>Farmer Tom: Nooo, I wouldn't dream of bribing them with chocolate... (looks away)<br><br>Boris: Bribery is not allowed.",
+                choices: [
+                    { text: "We could still go to Elena", next: "elena_anyway", env: 5, social: 5 },
+                    { text: "Let's just blow the forest up!", next: "blow_up", env: -30, social: -30 }
+                ]
+            },
+            
+            "elena_anyway": {
+                speaker: "Boris (Merchant)",
+                text: "Farmer Tom: I like my idea better.<br><br>Boris: You don't want to scheme or hurt anyone. Let's go talk to Elena.",
+                choices: [
+                    { text: "Perfect! Let's go talk to her!", next: "go_elena", env: 5, social: 10 }
+                ]
+            },
+            
+            "blow_up": {
+                speaker: "Boris & Farmer Tom",
+                text: "Farmer Tom: (speechless)<br><br>Boris: Ummmm.......no",
+                ending: true,
+                endType: "bad",
+                endMessage: "💥 Your ridiculous suggestion ended the conversation."
+            },
+            
+            "go_elena": {
+                speaker: "Narrator",
+                text: "(You all walk to find Elena by the river...)",
+                choices: [
+                    { text: "Continue", next: "elena_scene", env: 0, social: 0 }
+                ]
+            },
+            
+            "make_toy": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: Yeah, we could make them a wooden circle with water that drains to the river! I can build that in no time.<br><br>Boris: Sounds great!",
+                choices: [
+                    { text: "Perfect! They'll have something like the river", next: "toy_ending", env: 5, social: 10 },
+                    { text: "So cute! But what about your crops?", next: "crops_still", env: 0, social: 0 }
+                ]
+            },
+            
+            "toy_ending": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: I guess so. (sigh) Hopefully this will be resolved at the meeting.<br><br>Boris: Have hope, Tom. No one will go hungry.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "🎨 You found a creative solution for the kids, though the crop issue remains unresolved."
+            },
+            
+            "crops_still": {
+                speaker: "Farmer Tom & Boris",
+                text: "Farmer Tom: Oh yeah, crops. How are we gonna scheme our way to get my new field?<br><br>Boris: Scheme? What's wrong with you? We can't make changes instantly. Attending the meeting tonight can't hurt. What do you think?",
+                choices: [
+                    { text: "Yes! Let's go talk to them!", next: "mediation_end", env: 5, social: 10 }
+                ]
+            },
+            
+            "horrible": {
+                speaker: "Farmer Tom",
+                text: "Farmer Tom: Well, I do! I'm gonna march to Elder's house! Maybe I'll steal his food or poison his tree so his granddaughter gets sick!<br><br>Boris: (walking away) No Tom, you won't. You love Penny too much. Come help me organize stock.",
+                ending: true,
+                endType: "bad",
+                endMessage: "😞 Your lack of helpfulness led Tom down a dark path."
+            },
+            
+            "elena_scene": {
+                speaker: "Elena",
+                text: "Elena: Oh hello dear! Boris, Tom, how are you all?<br><br>Boris: Very well! I was enjoying the weather with my new friend (gestures to you).<br><br>Elena: I was down at the river with the kids earlier! You just missed them. I sent them home before the town meeting tonight.",
+                choices: [
+                    { text: "Tell me about this meeting?", next: "meeting_info", env: 0, social: 0 },
+                    { text: "The kids? How are Sofia and Robert?", next: "kids_question", env: 0, social: 5 }
+                ]
+            },
+            
+            "meeting_info": {
+                speaker: "Elena",
+                text: "Elena: The town meeting is every night. Most show up weekly. It's where we air grievances and make decisions. You can come anytime, though you might have to climb the social ladder before your voice really matters. (sigh) They listen to pregnant moms but not newcomers with obvious things to say.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "ℹ️ You learned about the town meetings."
+            },
+            
+            "kids_question": {
+                speaker: "Elena",
+                text: "Elena: Oh, you know my kids? So sweet! They're doing well. Always trying to sneak down to the river. They love it!<br><br>Farmer Tom: Well, we were going to ask— (ouch!)<br><br>Boris: (nudged Tom) I wish they could go more often. They're good swimmers, right? What's the problem?<br><br>Elena: The bank is steep on our side, and tree roots prevent them from using the other side to climb out. If they want to climb out, I have to help. Having a field instead would put my heart at ease.<br><br>Boris: You could propose this to the Elder tonight.<br><br>Elena: I'd love to, but it's too much to ask just for me.<br><br>Farmer Tom: Well, I could really use more field space for crops and herbs. If you got the Elder to agree, the children could use my field to climb out. They run through it already. (cracks a smile)<br><br>Elena: I don't know... He seemed pretty angry earlier.",
+                choices: [
+                    { text: "You're right, he'd never go for it", next: "give_up", env: -5, social: -10 },
+                    { text: "But he loves your kids like grandkids! Try with fresh eyes", next: "convince_elena", env: 15, social: 20 }
+                ]
+            },
+            
+            "give_up": {
+                speaker: "Elena",
+                text: "Elena: (sigh) I know. Thanks for trying to help, but I'll just have to wait until my kids are old enough.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "😔 You gave up too easily. Nothing was resolved."
+            },
+            
+            "convince_elena": {
+                speaker: "Elena & Boris",
+                text: "Boris: (eyes Elena)<br><br>Elena: (sigh) Do you really think he'd listen? I haven't said anything yet, but maybe... maybe he will. We wouldn't even have to mediate between you three! (turns to you) I'm gonna go talk to the Elder. Find me later. I can't believe this might happen!",
+                choices: [
+                    { text: "Find her later", next: "best_ending", env: 20, social: 25 }
+                ]
+            },
+            
+            "best_ending": {
+                speaker: "Elena",
+                text: "Elena: It worked! He agreed to chop down the section of trees by the river! Now Tom can have his field and my kids can play at the river without me! They'll be so happy, thank you so much!",
+                ending: true,
+                endType: "good",
+                endMessage: "🎉 BEST ENDING! You found a natural solution that made everyone happy!"
+            },
+            
+            "mediation_end": {
+                speaker: "Boris (Merchant)",
+                text: "Boris: This is perfect! I'll compile our main points for a peaceful conversation, and bring chocolate from my store as a gift!<br><br>Farmer Tom: I can't believe you're excited about mediation homework.<br><br>Boris: Find me later. With luck, we'll find a solution that works for everyone!",
+                ending: true,
+                endType: "neutral",
+                endMessage: "🤝 You chose mediation - a decent diplomatic solution."
+            },
+
+            // ==========================================
+            // ELDER & HUNTER STORYLINE
+            // ==========================================
+            "elder_hunter_start": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder Rowan: Do you see what's happening? The younger ones are ready to tear apart the forest again — all for more fields and coin. They forget these trees sheltered us before they were even born.<br><br>Hunter Silas: I told them the animals are moving deeper each season. The deer used to drink right by the lower fields. Now they're gone. But when I speak, they only hear the sound of axes.<br><br>Elder Rowan: I'm too old for shouting matches. Maybe they'll listen to you. Tell me, what do you think we should do?",
+                choices: [
+                    { text: "We just need enough land to survive.", next: "elder_opt1", env: -5, social: 0 },
+                    { text: "We can find a middle ground.", next: "elder_opt2", env: 5, social: 5 },
+                    { text: "You're overreacting.", next: "elder_opt3", env: -10, social: -10 }
+                ]
+            },
+
+            // OPTION 1 BRANCH
+            "elder_opt1": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder Rowan: Survival is more than food. It's balance.<br><br>Hunter Silas: And balance doesn't come from axes.",
+                choices: [
+                    { text: "We'll plant new trees after we harvest.", next: "elder_opt1_plant", env: 5, social: 5 },
+                    { text: "We don't have time for slow solutions.", next: "elder_opt1_notime", env: -10, social: -5 }
+                ]
+            },
+
+            "elder_opt1_plant": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Promises are easier made than kept.<br><br>Hunter: Would you let us oversee the replanting?",
+                choices: [
+                    { text: "Of course. We want your help.", next: "elder_opt1_plant_yes", env: 10, social: 10 },
+                    { text: "No, we'll handle it.", next: "elder_opt1_plant_no", env: -10, social: -10 }
+                ]
+            },
+
+            "elder_opt1_plant_yes": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then there's hope yet.<br><br>Hunter: Let's mark the trees together.",
+                choices: [
+                    { text: "We'll follow your lead.", next: "elder_end_compromise", env: 15, social: 15 },
+                    { text: "Just hurry up.", next: "elder_end_uneasy", env: 5, social: 0 }
+                ]
+            },
+
+            "elder_opt1_plant_no": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then your harvest will handle you.<br><br>Hunter: Don't come to me when the foxes vanish.",
+                choices: [
+                    { text: "You're both too stubborn.", next: "elder_end_conflict", env: -15, social: -15 },
+                    { text: "Fine, forget it.", next: "elder_end_expansion", env: -10, social: -20 }
+                ]
+            },
+
+            "elder_opt1_notime": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then don't expect slow forgiveness.<br><br>Hunter: And don't expect my help.",
+                choices: [
+                    { text: "At least we'll be fed.", next: "elder_opt1_notime_fed", env: -5, social: -10 },
+                    { text: "We'll try to do better.", next: "elder_opt1_notime_better", env: 5, social: 5 }
+                ]
+            },
+
+            "elder_opt1_notime_fed": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Fed, but not fulfilled.<br><br>Hunter: You'll regret the taste.",
+                choices: [
+                    { text: "You might be right.", next: "elder_end_uneasy", env: 5, social: 0 },
+                    { text: "I'll take my chances.", next: "elder_end_expansion", env: -10, social: -15 }
+                ]
+            },
+
+            "elder_opt1_notime_better": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Try harder, then.<br><br>Hunter: I'll hold you to that.",
+                choices: [
+                    { text: "Please do.", next: "elder_end_compromise", env: 10, social: 10 },
+                    { text: "Don't bother.", next: "elder_end_conflict", env: -10, social: -10 }
+                ]
+            },
+
+            // OPTION 2 BRANCH
+            "elder_opt2": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder Rowan: Middle ground is only found when both sides listen.<br><br>Hunter Silas: So far, we hear more chopping than talking.",
+                choices: [
+                    { text: "What if we only clear a few trees near the old fields?", next: "elder_opt2_few", env: 10, social: 10 },
+                    { text: "Maybe the Hunter could guide us.", next: "elder_opt2_guide", env: 10, social: 10 },
+                    { text: "If we do nothing, everyone starves.", next: "elder_opt2_starve", env: -5, social: -5 }
+                ]
+            },
+
+            "elder_opt2_few": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Hmm. You've been listening.<br><br>Hunter: If we mark the safe trees, it might work.",
+                choices: [
+                    { text: "Let's mark them together.", next: "elder_opt2_few_together", env: 10, social: 15 },
+                    { text: "Just tell us which ones.", next: "elder_opt2_few_tell", env: 0, social: -5 }
+                ]
+            },
+
+            "elder_opt2_few_together": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then let's begin.<br><br>Hunter: But only if you mean it.",
+                choices: [
+                    { text: "We do.", next: "elder_end_ideal", env: 20, social: 25 },
+                    { text: "Whatever gets it done.", next: "elder_end_uneasy", env: 5, social: 0 }
+                ]
+            },
+
+            "elder_opt2_few_tell": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Always in a rush…<br><br>Hunter: Careless haste breeds empty forests.",
+                choices: [
+                    { text: "You're right.", next: "elder_end_harmony", env: 15, social: 20 },
+                    { text: "I'm not here for lectures.", next: "elder_end_expansion", env: -10, social: -15 }
+                ]
+            },
+
+            "elder_opt2_guide": {
+                speaker: "Hunter Silas & Elder Rowan",
+                text: "Hunter: Guide, yes. Approve? Not unless you mean it.<br><br>Elder: If he agrees, I might trust this plan.",
+                choices: [
+                    { text: "We'll do it your way.", next: "elder_opt2_guide_yes", env: 15, social: 15 },
+                    { text: "You'll both thank us later.", next: "elder_opt2_guide_no", env: -5, social: -10 }
+                ]
+            },
+
+            "elder_opt2_guide_yes": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Wise words for once.<br><br>Hunter: Then you'll have my bow and my trust.",
+                choices: [
+                    { text: "Thank you both.", next: "elder_end_harmony", env: 15, social: 20 },
+                    { text: "Let's get it over with.", next: "elder_end_uneasy", env: 5, social: 0 }
+                ]
+            },
+
+            "elder_opt2_guide_no": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Doubtful.<br><br>Hunter: We'll see whose way lasts longer.",
+                choices: [
+                    { text: "Maybe you will.", next: "elder_end_compromise", env: 5, social: 5 },
+                    { text: "We're done talking.", next: "elder_end_conflict", env: -15, social: -15 }
+                ]
+            },
+
+            "elder_opt2_starve": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: And if you do everything, everyone loses.<br><br>Hunter: Perhaps a smaller field first.",
+                choices: [
+                    { text: "Fine, a smaller field.", next: "elder_opt2_starve_small", env: 10, social: 10 },
+                    { text: "No, we go big or go hungry.", next: "elder_opt2_starve_big", env: -15, social: -15 }
+                ]
+            },
+
+            "elder_opt2_starve_small": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: That's a start.<br><br>Hunter: I'll watch to make sure it ends well.",
+                choices: [
+                    { text: "I promise it will.", next: "elder_end_compromise", env: 10, social: 15 },
+                    { text: "Watch all you want.", next: "elder_end_uneasy", env: 0, social: -5 }
+                ]
+            },
+
+            "elder_opt2_starve_big": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then hunger you shall have.<br><br>Hunter: And loneliness too.",
+                choices: [
+                    { text: "You'll regret this.", next: "elder_end_conflict", env: -15, social: -20 },
+                    { text: "Good luck surviving.", next: "elder_end_expansion", env: -20, social: -25 }
+                ]
+            },
+
+            // OPTION 3 BRANCH
+            "elder_opt3": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder Rowan: Overreacting? When the forest bleeds?<br><br>Hunter Silas: Careful, friend. You're treading on roots and pride.",
+                choices: [
+                    { text: "It's just trees. They grow back.", next: "elder_opt3_trees", env: -10, social: -10 },
+                    { text: "You two can't stop progress.", next: "elder_opt3_progress", env: -15, social: -15 }
+                ]
+            },
+
+            "elder_opt3_trees": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: So do weeds and mistakes.<br><br>Hunter: And scars. Don't forget scars.",
+                choices: [
+                    { text: "Fine, we'll slow down.", next: "elder_opt3_trees_slow", env: 5, social: 5 },
+                    { text: "Whatever, we'll keep cutting.", next: "elder_opt3_trees_cut", env: -20, social: -20 }
+                ]
+            },
+
+            "elder_opt3_trees_slow": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Words I've waited years to hear.<br><br>Hunter: Then prove it.",
+                choices: [
+                    { text: "We will.", next: "elder_end_uneasy", env: 5, social: 5 },
+                    { text: "We'll see.", next: "elder_end_conflict", env: -10, social: -10 }
+                ]
+            },
+
+            "elder_opt3_trees_cut": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then I've nothing more to say.<br><br>Hunter: And nothing left to hunt.",
+                choices: [
+                    { text: "That's on you.", next: "elder_end_conflict", env: -20, social: -20 },
+                    { text: "Maybe I went too far.", next: "elder_end_compromise", env: 5, social: 5 }
+                ]
+            },
+
+            "elder_opt3_progress": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: If progress means ruin, we'll stand in your way.<br><br>Hunter: Then it's not just trees that'll fall.",
+                choices: [
+                    { text: "You'd fight your own village?", next: "elder_opt3_progress_fight", env: -10, social: -10 },
+                    { text: "Then let's see who wins.", next: "elder_opt3_progress_wins", env: -20, social: -20 }
+                ]
+            },
+
+            "elder_opt3_progress_fight": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: To protect it from itself.<br><br>Hunter: Someone has to.",
+                choices: [
+                    { text: "Then help us fix it.", next: "elder_end_harmony", env: 15, social: 20 },
+                    { text: "You're hopeless.", next: "elder_end_breakdown", env: -30, social: -30 }
+                ]
+            },
+
+            "elder_opt3_progress_wins": {
+                speaker: "Elder Rowan & Hunter Silas",
+                text: "Elder: Then no one will.<br><br>Hunter: May your axe break before your spirit.",
+                choices: [
+                    { text: "Maybe we can still fix this.", next: "elder_end_uneasy", env: 0, social: 0 },
+                    { text: "So be it.", next: "elder_end_breakdown", env: -30, social: -30 }
+                ]
+            },
+
+            // ELDER & HUNTER ENDINGS
+            "elder_end_expansion": {
+                speaker: "Narrator",
+                text: "The forest falls quiet as the trees are cut down. Progress wins, but peace is lost.",
+                ending: true,
+                endType: "bad",
+                endMessage: "🪓 The forest was cleared. The village prospers materially but loses its soul."
+            },
+
+            "elder_end_uneasy": {
+                speaker: "Narrator",
+                text: "A fragile truce forms. The forest sighs, but endures.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "😐 An uneasy cooperation. Not ideal, but at least dialogue continues."
+            },
+
+            "elder_end_compromise": {
+                speaker: "Narrator",
+                text: "Together, they agree to limited clearing. Hope begins to grow again.",
+                ending: true,
+                endType: "neutral",
+                endMessage: "🤝 A compromise was reached. Both sides gave a little to gain a lot."
+            },
+
+            "elder_end_harmony": {
+                speaker: "Narrator",
+                text: "The Elder and Hunter agree to guide the effort. The village finds balance.",
+                ending: true,
+                endType: "good",
+                endMessage: "🌿 Harmony achieved! The village and forest will thrive together."
+            },
+
+            "elder_end_conflict": {
+                speaker: "Narrator",
+                text: "Harsh words echo. The forest and the people stand divided.",
+                ending: true,
+                endType: "bad",
+                endMessage: "⚔️ Conflict erupts. The village is deeply divided."
+            },
+
+            "elder_end_breakdown": {
+                speaker: "Narrator",
+                text: "The forest darkens. The people turn on each other. Nothing grows.",
+                ending: true,
+                endType: "bad",
+                endMessage: "💔 Total breakdown. Both the forest and community are destroyed."
+            },
+
+            "elder_end_ideal": {
+                speaker: "Narrator",
+                text: "Through trust and patience, the forest and village thrive in unity.",
+                ending: true,
+                endType: "good",
+                endMessage: "🎉 IDEAL ENDING! Perfect balance between nature and progress achieved!"
+            }
+        };
+
+        // Villagers array with Twine story integration
+        const villagers = [
+            { 
+                x: 300, y: 200, radius: 8, color: '#3498db', 
+                name: 'Fred', profession: 'Fisherman',
+                useTwineStory: false,
+                dialogue: "Oh my goodness, those four can't come to an agreement! Farmer Tom, Boris, Elder Rowan, and Hunter Silas have been arguing for days. I wonder what this will mean for the future of our food supply and the forest.",
+                choices: [
+                    { text: "Exit conversation", env: 0, social: 0, exit: true }
+                ]
+            },
+            { 
+                x: 200, y: 350, radius: 8, color: '#e74c3c', 
+                name: 'Maya', profession: 'Nurse',
+                useTwineStory: false,
+                dialogue: "Have you heard about the conflict? The Farmer and Merchant want to expand, but the Elder and Hunter are worried about the forest. I just hope they can find a solution before it tears our village apart.",
+                choices: [
+                    { text: "Exit conversation", env: 0, social: 0, exit: true }
+                ]
+            },
+            {
+                x: 500, y: 400, radius: 8, color: '#f39c12',
+                name: 'Farmer Tom & Boris', profession: 'Need Your Help!',
+                useTwineStory: true,
+                startPassage: 'farmer_merchant_start'
+            },
+            {
+                x: 700, y: 150, radius: 8, color: '#2ecc71',
+                name: 'Elder Rowan & Hunter Silas', profession: 'Forest Guardians',
+                useTwineStory: true,
+                startPassage: 'elder_hunter_start'
+            }
+        ];
+
+        villagers.forEach(villager => {
+            villager.targetX = villager.x;
+            villager.targetY = villager.y;
+            villager.speed = 0.5 + Math.random() * 0.5;
+            villager.moveTimer = 0;
+            villager.waitTimer = 0;
+            villager.isWaiting = false;
+        });
+
+        const mapElements = {
+            river: { x: 500, y: 150, width: 180, height: 400 },
+            bridge: { x: 520, y: 300, width: 60, height: 15 },
+            houses: [
+                { x: 200, y: 180, width: 40, height: 35 },
+                { x: 350, y: 120, width: 40, height: 35 },
+                { x: 650, y: 200, width: 40, height: 35 },
+                { x: 720, y: 320, width: 40, height: 35 },
+                { x: 180, y: 350, width: 40, height: 35 }
+            ],
+            trees: [
+                { x: 150, y: 100 }, { x: 200, y: 80 }, { x: 750, y: 150 },
+                { x: 780, y: 400 }, { x: 120, y: 450 }, { x: 300, y: 480 }
+            ],
+            farms: [
+                { x: 100, y: 250, width: 80, height: 60 },
+                { x: 700, y: 380, width: 90, height: 70 }
+            ],
+            paths: [
+                { x1: 200, y1: 220, x2: 350, y2: 280 },
+                { x1: 350, y1: 280, x2: 520, y2: 300 },
+                { x1: 580, y1: 300, x2: 650, y2: 240 },
+                { x1: 400, y1: 200, x2: 500, y2: 150 }
+            ]
+        };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function drawBackground() {
+            ctx.fillStyle = '#7aa082';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#6b9473';
+            for (let i = 0; i < canvas.width; i += 40) {
+                for (let j = 0; j < canvas.height; j += 40) {
+                    if (Math.random() > 0.7) {
+                        ctx.fillRect(i, j, 3, 3);
+                    }
+                }
+            }
+        }
+
+        function drawRiver() {
+            ctx.fillStyle = '#3498db';
+            ctx.beginPath();
+            ctx.ellipse(mapElements.river.x, mapElements.river.y + mapElements.river.height/2, 
+                       mapElements.river.width/2, mapElements.river.height/2, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#5dade2';
+            ctx.beginPath();
+            ctx.ellipse(mapElements.river.x - 20, mapElements.river.y + mapElements.river.height/2 - 30, 
+                       40, 80, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(mapElements.bridge.x, mapElements.bridge.y, mapElements.bridge.width, mapElements.bridge.height);
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(mapElements.bridge.x, mapElements.bridge.y, mapElements.bridge.width, mapElements.bridge.height);
+        }
+
+        function drawPaths() {
+            ctx.strokeStyle = '#deb887';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            mapElements.paths.forEach(path => {
+                ctx.beginPath();
+                ctx.moveTo(path.x1, path.y1);
+                ctx.lineTo(path.x2, path.y2);
+                ctx.stroke();
+            });
+        }
+
+        function drawHouses() {
+            mapElements.houses.forEach(house => {
+                ctx.fillStyle = '#d2691e';
+                ctx.fillRect(house.x, house.y, house.width, house.height);
+                ctx.fillStyle = '#8b4513';
+                ctx.beginPath();
+                ctx.moveTo(house.x - 5, house.y);
+                ctx.lineTo(house.x + house.width/2, house.y - 15);
+                ctx.lineTo(house.x + house.width + 5, house.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#654321';
+                ctx.fillRect(house.x + house.width/2 - 5, house.y + house.height - 15, 10, 15);
+            });
+        }
+
+        function drawTrees() {
+            mapElements.trees.forEach(tree => {
+                ctx.fillStyle = '#8b4513';
+                ctx.fillRect(tree.x - 3, tree.y + 10, 6, 15);
+                ctx.fillStyle = '#228b22';
+                ctx.beginPath();
+                ctx.arc(tree.x, tree.y, 15, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#32cd32';
+                ctx.beginPath();
+                ctx.arc(tree.x - 5, tree.y - 5, 8, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+        }
+
+        function drawFarms() {
+            mapElements.farms.forEach(farm => {
+                ctx.fillStyle = '#daa520';
+                ctx.fillRect(farm.x, farm.y, farm.width, farm.height);
+                ctx.strokeStyle = '#228b22';
+                ctx.lineWidth = 2;
+                for (let i = farm.x + 10; i < farm.x + farm.width - 10; i += 8) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, farm.y + 5);
+                    ctx.lineTo(i, farm.y + farm.height - 5);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function drawVillagerLabel(villager) {
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(villager.name, villager.x, villager.y - villager.radius - 18);
+            ctx.font = '10px Arial';
+            ctx.fillText(villager.profession, villager.x, villager.y - villager.radius - 5);
+            ctx.restore();
+        }
+
+        function drawVillagers() {
+            villagers.forEach(villager => {
+                const dx = gameState.player.x - villager.x;
+                const dy = gameState.player.y - villager.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const isNearby = distance <= gameState.player.radius + villager.radius + 20;
+                
+                if (isNearby && !gameState.dialogueActive) {
+                    ctx.strokeStyle = '#f39c12';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(villager.x, villager.y, villager.radius + 8, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.fillStyle = '#2c3e50';
+                    ctx.font = 'bold 10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SPACE', villager.x, villager.y - 20);
+                }
+                
+                ctx.fillStyle = villager.color;
+                ctx.beginPath();
+                ctx.arc(villager.x, villager.y, villager.radius, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#2c3e50';
+                ctx.beginPath();
+                ctx.arc(villager.x - 3, villager.y - 2, 1, 0, 2 * Math.PI);
+                ctx.arc(villager.x + 3, villager.y - 2, 1, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(villager.x, villager.y + 1, 3, 0, Math.PI);
+                ctx.stroke();
+                drawVillagerLabel(villager);
+            });
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#e67e22';
+            ctx.beginPath();
+            ctx.arc(gameState.player.x, gameState.player.y, gameState.player.radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#d35400';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#2c3e50';
+            ctx.beginPath();
+            ctx.arc(gameState.player.x - 4, gameState.player.y - 3, 1.5, 0, 2 * Math.PI);
+            ctx.arc(gameState.player.x + 4, gameState.player.y - 3, 1.5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function getValidRandomPosition() {
+            let x, y, valid;
+            do {
+                valid = true;
+                x = 100 + Math.random() * (canvas.width - 200);
+                y = 100 + Math.random() * (canvas.height - 200);
+                const r = mapElements.river;
+                const dx = (x - r.x) / (r.width / 2);
+                const dy = (y - (r.y + r.height / 2)) / (r.height / 2);
+                if (dx * dx + dy * dy < 1) valid = false;
+                mapElements.houses.forEach(h => {
+                    if (x > h.x && x < h.x + h.width && y > h.y && y < h.y + h.height) {
+                        valid = false;
+                    }
+                });
+                mapElements.farms.forEach(f => {
+                    if (x > f.x && x < f.x + f.width && y > f.y && y < f.y + f.height) {
+                        valid = false;
+                    }
+                });
+            } while (!valid);
+            return { x, y };
+        }
+
+        function updateVillagers() {
+            villagers.forEach(villager => {
+                if (gameState.dialogueActive && gameState.currentVillager === villager) {
+                    return; 
+                }
+                if (villager.isWaiting) {
+                    villager.waitTimer--;
+                    if (villager.waitTimer <= 0) {
+                        villager.isWaiting = false;
+                        const pos = getValidRandomPosition();
+                        villager.targetX = pos.x;
+                        villager.targetY = pos.y;
+                    }
+                    return;
+                }
+                const dx = villager.targetX - villager.x;
+                const dy = villager.targetY - villager.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance > 5) {
+                    villager.x += (dx / distance) * villager.speed;
+                    villager.y += (dy / distance) * villager.speed;
+                } else {
+                    villager.isWaiting = true;
+                    villager.waitTimer = 60 + Math.random() * 120;
+                }
+                villager.x = Math.max(50, Math.min(canvas.width - 50, villager.x));
+                villager.y = Math.max(50, Math.min(canvas.height - 50, villager.y));
+            });
+        }
+
+        function updatePlayer() {
+            if (gameState.keys.w || gameState.keys.a || gameState.keys.s || gameState.keys.d) {
+                let dx = 0;
+                let dy = 0;
+                if (gameState.keys.w) dy -= 1;
+                if (gameState.keys.s) dy += 1;
+                if (gameState.keys.a) dx -= 1;
+                if (gameState.keys.d) dx += 1;
+                if (dx !== 0 && dy !== 0) {
+                    dx *= 0.707;
+                    dy *= 0.707;
+                }
+                gameState.player.x += dx * gameState.player.speed;
+                gameState.player.y += dy * gameState.player.speed;
+                gameState.player.x = Math.max(gameState.player.radius, 
+                    Math.min(canvas.width - gameState.player.radius, gameState.player.x));
+                gameState.player.y = Math.max(gameState.player.radius, 
+                    Math.min(canvas.height - gameState.player.radius, gameState.player.y));
+            }
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            drawPaths();
+            drawRiver();
+            drawFarms();
+            drawHouses();
+            drawTrees();
+            drawVillagers();
+            drawPlayer();
+            updatePlayer();
+            updateVillagers();
+            updateTimeOfDay();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateTimeOfDay() {
+            // Day/night cycle disabled
+            return;
+        }
+
+        function updateScores() {
+            document.getElementById('envScore').style.width = gameState.envScore + '%';
+            document.getElementById('socialScore').style.width = gameState.socialScore + '%';
+        }
+
+        function checkVillagerProximity() {
+            for (let villager of villagers) {
+                const dx = gameState.player.x - villager.x;
+                const dy = gameState.player.y - villager.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance <= gameState.player.radius + villager.radius + 20) {
+                    return villager;
+                }
+            }
+            return null;
+        }
+
+        function handleKeyDown(event) {
+            if (['w', 'a', 's', 'd', ' '].includes(event.key.toLowerCase())) {
+                event.preventDefault();
+            }
+            switch(event.key.toLowerCase()) {
+                case 'w':
+                    gameState.keys.w = true;
+                    break;
+                case 'a':
+                    gameState.keys.a = true;
+                    break;
+                case 's':
+                    gameState.keys.s = true;
+                    break;
+                case 'd':
+                    gameState.keys.d = true;
+                    break;
+                case ' ':
+                    if (!gameState.dialogueActive) {
+                        const nearbyVillager = checkVillagerProximity();
+                        if (nearbyVillager) {
+                            showDialogue(nearbyVillager);
+                        }
+                    }
+                    break;
+                case 'escape':
+                    if (gameState.dialogueActive) {
+                        hideDialogue();
+                    }
+                    break;
+            }
+        }
+
+        function handleKeyUp(event) {
+            switch(event.key.toLowerCase()) {
+                case 'w':
+                    gameState.keys.w = false;
+                    break;
+                case 'a':
+                    gameState.keys.a = false;
+                    break;
+                case 's':
+                    gameState.keys.s = false;
+                    break;
+                case 'd':
+                    gameState.keys.d = false;
+                    break;
+            }
+        }
+
+        // ========================================
+        // ENDING FEEDBACK SYSTEM
+        // ========================================
+        const endingFeedback = {
+            // FARMER/MERCHANT ENDINGS
+            "best_ending": {
+                emoji: "🎉",
+                title: "Perfect Resolution!",
+                feedback: "Incredible work! You found the most natural and harmonious solution that made everyone happy. Tom gets his field, Elena's children can play safely at the river, and the Elder is satisfied. This is the gold standard of conflict resolution!",
+                type: "good"
+            },
+            "mediation_end": {
+                emoji: "🤝",
+                title: "Diplomatic Solution",
+                feedback: "Good job! You chose the path of mediation and formal discussion. While it took some time to get here, you avoided conflict and chose peaceful resolution. This shows maturity and respect for the community process.",
+                type: "neutral"
+            },
+            "appeal": {
+                emoji: "📋",
+                title: "Legal Approach",
+                feedback: "You prevented a coup and chose the legal route instead. While it's not the most creative solution, you at least stopped something terrible from happening. Sometimes avoiding the worst outcome is a victory in itself.",
+                type: "neutral"
+            },
+            "coup_yes": {
+                emoji: "😬",
+                title: "Destructive Path",
+                feedback: "Oh no! You helped stage a coup against the Elder. The village is now deeply divided, trust is broken, and relationships are damaged. Violence and deception are never the answer to community problems.",
+                type: "bad"
+            },
+            "coup_no": {
+                emoji: "😐",
+                title: "Crisis Averted",
+                feedback: "You prevented a coup at the last moment, which is good, but nothing was really resolved. The underlying issues remain, and tensions are still high. Sometimes preventing disaster is the first step toward real solutions.",
+                type: "neutral"
+            },
+            "toy_ending": {
+                emoji: "🎨",
+                title: "Creative Compromise",
+                feedback: "You found a creative solution for the children! Building them a play pool shows thoughtfulness and care. However, the crop issue for Tom remains unresolved. Sometimes partial solutions are better than no solutions.",
+                type: "neutral"
+            },
+            "give_up": {
+                emoji: "😔",
+                title: "Opportunity Missed",
+                feedback: "You gave up too easily when Elena expressed doubt. Sometimes the best solutions require persistence and encouragement. Don't let initial hesitation stop you from pursuing good ideas!",
+                type: "neutral"
+            },
+            "sleep_cut": {
+                emoji: "🤦",
+                title: "Terrible Idea",
+                feedback: "Cutting down trees while someone sleeps? That's not just unethical - it's absurd! Your suggestion was so bad it immediately ended the conversation. Always think through the consequences and ethics of your ideas.",
+                type: "bad"
+            },
+            "blow_up": {
+                emoji: "💥",
+                title: "Completely Ridiculous",
+                feedback: "Blow up the forest?! This is possibly the worst suggestion you could have made. Violence and destruction are never solutions to community problems. Learn to think before speaking!",
+                type: "bad"
+            },
+            "horrible": {
+                emoji: "😞",
+                title: "Unhelpful Response",
+                feedback: "Your lack of engagement and helpfulness pushed Tom toward dark thoughts. When people are frustrated, they need guidance and support, not indifference. Being present means being helpful.",
+                type: "bad"
+            },
+            "meeting_info": {
+                emoji: "ℹ️",
+                title: "Information Gathered",
+                feedback: "You learned about the town meetings, which is useful information. However, you didn't help with the actual conflict. Sometimes we need to do more than just learn - we need to take action.",
+                type: "neutral"
+            },
+
+            // ELDER/HUNTER ENDINGS
+            "elder_end_ideal": {
+                emoji: "🎉",
+                title: "Perfect Balance Achieved!",
+                feedback: "Outstanding! You achieved the ideal ending through trust, patience, and genuine collaboration. The forest and village will thrive together in harmony. You showed respect for both tradition and progress, creating a sustainable future for everyone.",
+                type: "good"
+            },
+            "elder_end_harmony": {
+                emoji: "🌿",
+                title: "Harmonious Resolution",
+                feedback: "Excellent work! The Elder and Hunter have agreed to guide the effort, and the village has found true balance. You listened, showed respect, and worked collaboratively. This is a great example of how different perspectives can unite for the common good.",
+                type: "good"
+            },
+            "elder_end_compromise": {
+                emoji: "🤝",
+                title: "Fair Compromise",
+                feedback: "Well done! You reached a compromise where both sides gave a little to gain a lot. Limited clearing with replanting shows you understand that progress and conservation can coexist. This is solid conflict resolution.",
+                type: "neutral"
+            },
+            "elder_end_uneasy": {
+                emoji: "😐",
+                title: "Fragile Truce",
+                feedback: "You achieved an uneasy cooperation. It's not ideal, but at least dialogue continues and total conflict was avoided. This shows that sometimes imperfect solutions are still better than breakdown. Keep working on building stronger relationships.",
+                type: "neutral"
+            },
+            "elder_end_conflict": {
+                emoji: "⚔️",
+                title: "Division and Conflict",
+                feedback: "Unfortunately, your choices led to harsh words and deep division between the Elder, Hunter, and the village. When we don't listen or show respect, conflicts escalate. Remember that communities thrive on unity, not division.",
+                type: "bad"
+            },
+            "elder_end_expansion": {
+                emoji: "🪓",
+                title: "Progress Without Peace",
+                feedback: "The forest was cleared and material progress was made, but at what cost? Peace is lost, relationships are broken, and the village's soul is damaged. True progress should never come at the expense of community and harmony.",
+                type: "bad"
+            },
+            "elder_end_breakdown": {
+                emoji: "💔",
+                title: "Total Breakdown",
+                feedback: "This is the worst possible outcome. Both the forest and the community are destroyed. Your aggressive and dismissive choices led to complete collapse. Remember: when everyone loses, nobody wins. Learn from this and choose collaboration over confrontation.",
+                type: "bad"
+            }
+        };
+
+        function showEndingModal(endingKey, passage) {
+            const feedback = endingFeedback[endingKey] || {
+                emoji: "🏁",
+                title: "Story Complete",
+                feedback: "You've reached an ending. Your choices have shaped the outcome of this village conflict.",
+                type: "neutral"
+            };
+
+            const modalContent = document.getElementById('endingModalContent');
+            modalContent.className = `ending-modal-content ending-${feedback.type}`;
+            
+            modalContent.innerHTML = `
+                <div class="ending-emoji">${feedback.emoji}</div>
+                <div class="ending-title">${feedback.title}</div>
+                <div class="ending-feedback">${feedback.feedback}</div>
+                <div class="ending-scores">
+                    <div class="ending-score-item">
+                        <div class="ending-score-value">${gameState.envScore}%</div>
+                        <div class="ending-score-label">🌱 Environment Score</div>
+                    </div>
+                    <div class="ending-score-item">
+                        <div class="ending-score-value">${gameState.socialScore}%</div>
+                        <div class="ending-score-label">👥 Social Score</div>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="closeEndingModal()">Try Again</button>
+            `;
+
+            document.getElementById('endingModal').style.display = 'flex';
+        }
+
+        function closeEndingModal() {
+            document.getElementById('endingModal').style.display = 'none';
+            hideDialogue();
+            
+            // Reset scores to starting values
+            gameState.envScore = 75;
+            gameState.socialScore = 60;
+            updateScores();
+            
+            // Reset story progress
+            gameState.storyProgress = {};
+        }
+        // ========================================
+        // TWINE DIALOGUE SYSTEM
+        // ========================================
+        function showDialogue(villager) {
+            gameState.dialogueActive = true;
+            gameState.currentVillager = villager;
+            
+            if (villager.useTwineStory) {
+                // Start Twine story
+                gameState.currentPassage = villager.startPassage;
+                displayTwinePassage(villager.startPassage);
+            } else {
+                // Regular simple dialogue
+                displaySimpleDialogue(villager);
+            }
+        }
+
+        function displayTwinePassage(passageId) {
+            const passage = twineStory[passageId];
+            if (!passage) {
+                console.error("Passage not found:", passageId);
+                hideDialogue();
+                return;
+            }
+
+            const dialogueBox = document.getElementById('dialogueBox');
+            const dialogueContent = document.getElementById('dialogueContent');
+            const dialogueChoices = document.getElementById('dialogueChoices');
+            
+            // Check if this is an ending
+            if (passage.ending) {
+                let endingClass = 'ending-neutral';
+                if (passage.endType === 'good') endingClass = 'ending-good';
+                if (passage.endType === 'bad') endingClass = 'ending-bad';
+                
+                dialogueContent.innerHTML = `
+                    <div class="${endingClass} ending-message">
+                        ${passage.endMessage}
+                    </div>
+                    <div><strong>${passage.speaker}:</strong><br>${passage.text}</div>
+                `;
+                
+                dialogueChoices.innerHTML = '';
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'choice-btn';
+                closeBtn.textContent = 'See Results';
+                closeBtn.onclick = () => {
+                    // Determine which ending key to use based on passage ID
+                    let endingKey = passageId.replace('_end', '').replace('elder_', '');
+                    if (passageId.includes('elder_end_')) {
+                        endingKey = passageId;
+                    }
+                    showEndingModal(endingKey, passage);
+                };
+                dialogueChoices.appendChild(closeBtn);
+            } else {
+                // Regular passage
+                dialogueContent.innerHTML = `<strong>${passage.speaker}:</strong><br>${passage.text}`;
+                
+                dialogueChoices.innerHTML = '';
+                passage.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = choice.text;
+                    button.onclick = () => handleTwineChoice(choice);
+                    dialogueChoices.appendChild(button);
+                });
+            }
+            
+            dialogueBox.style.display = 'block';
+        }
+
+        function handleTwineChoice(choice) {
+            // Update scores
+            if (choice.env !== undefined) {
+                gameState.envScore = Math.max(0, Math.min(100, gameState.envScore + choice.env));
+            }
+            if (choice.social !== undefined) {
+                gameState.socialScore = Math.max(0, Math.min(100, gameState.socialScore + choice.social));
+            }
+            updateScores();
+            
+            // Navigate to next passage
+            if (choice.next) {
+                displayTwinePassage(choice.next);
+            } else {
+                hideDialogue();
+            }
+        }
+
+        function displaySimpleDialogue(villager) {
+            const dialogueBox = document.getElementById('dialogueBox');
+            const dialogueContent = document.getElementById('dialogueContent');
+            const dialogueChoices = document.getElementById('dialogueChoices');
+            
+            dialogueContent.innerHTML = `<strong>${villager.name}:</strong> ${villager.dialogue}`;
+            
+            dialogueChoices.innerHTML = '';
+            villager.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => {
+                    if (choice.exit) {
+                        // Just close the dialogue without changing scores
+                        hideDialogue();
+                    } else {
+                        // Regular choice that affects scores
+                        gameState.envScore = Math.max(0, Math.min(100, gameState.envScore + choice.env));
+                        gameState.socialScore = Math.max(0, Math.min(100, gameState.socialScore + choice.social));
+                        updateScores();
+                        hideDialogue();
+                    }
+                };
+                dialogueChoices.appendChild(button);
+            });
+            
+            dialogueBox.style.display = 'block';
+        }
+
+        function hideDialogue() {
+            document.getElementById('dialogueBox').style.display = 'none';
+            gameState.dialogueActive = false;
+            gameState.currentVillager = null;
+            gameState.currentPassage = null;
+        }
+
+        function showControls() {
+            document.getElementById('controlsModal').style.display = 'flex';
+        }
+
+        function closeControls() {
+            document.getElementById('controlsModal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('controlsBtn').addEventListener('click', showControls);
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        window.addEventListener('load', () => {
+            canvas.focus();
+        });
+        
+        // Initialize
+        resizeCanvas();
+        updateScores();
+        gameLoop();
+    </script>
+</body>
+</html>
